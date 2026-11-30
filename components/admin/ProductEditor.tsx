@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { PriceTableEditor } from "@/components/admin/PriceTableEditor";
 import { ProductForm } from "@/components/admin/product-form/ProductForm";
 import { ProductMediaManager } from "@/components/admin/ProductMediaManager";
 import { QueryState } from "@/components/admin/QueryState";
@@ -102,6 +103,14 @@ export function ProductEditor({ productId }: { productId?: string }) {
                 Photos & videos
               </h2>
               <ProductMediaManager productId={data.id} productName={data.name} media={data.media} />
+            </section>
+          )}
+          {data && (
+            <section aria-labelledby="price-table-heading">
+              <h2 id="price-table-heading" className="mb-4 text-2xl">
+                Price table
+              </h2>
+              <PriceTableEditor key={data.updatedAt} product={data} metals={lookups.data.metals} />
             </section>
           )}
           <ProductForm

@@ -9,6 +9,8 @@ import {
   adminProductRowSchema,
   adminProductSchema,
   authUserSchema,
+  importResultSchema,
+  productVariantSchema,
   lookupsSchema,
   pricingSettingSchema,
   productMediaSchema,
@@ -24,6 +26,7 @@ import type {
   CollectionPayload,
   ProductPayload,
   StonePricePayload,
+  VariantPayload,
 } from "@/lib/validations/admin";
 
 /**
@@ -146,3 +149,26 @@ export const deleteProductMedia = (productId: string, mediaId: string) =>
 
 export const signUpload = (folder: "products" | "categories" | "banners") =>
   apiSend("/admin/uploads/sign", uploadSignatureSchema, json("POST", { folder }));
+
+/* ------------------------------- Import ------------------------------- */
+
+export type ImportKind =
+  "auto" | "ring" | "band" | "eternity" | "mens" | "earring" | "pendant" | "necklace" | "bracelet";
+export type ImportOptions = { dryRun?: boolean; skipImages?: boolean; draft?: boolean };
+
+/** Import one Shopify product. Copying its photos can take a minute, hence the long timeout. */
+export const importProduct = (kind: ImportKind, product: unknown, options: ImportOptions) =>
+  apiSend("/admin/products/import", importResultSchema, {
+    ...json("POST", { kind, product, ...options }),
+    signal: AbortSignal.timeout(180_000),
+  });
+
+/* ----------------------------- Price table ---------------------------- */
+
+/** Replace a product's whole price table; an empty list switches back to formula pricing. */
+export const replaceProductVariants = (productId: string, variants: VariantPayload[]) =>
+  apiSend(
+    `/admin/products/${productId}/variants`,
+    z.array(productVariantSchema),
+    json("PUT", { variants }),
+  );

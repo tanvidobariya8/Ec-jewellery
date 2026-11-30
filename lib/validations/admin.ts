@@ -10,6 +10,7 @@ import {
   type AdminShape,
   type AdminCollection,
   type AdminProduct,
+  type Lookups,
   type StonePrice,
 } from "@/lib/api/admin-schemas";
 import { paiseToRupees, rupeesToPaise } from "@/lib/currency";
@@ -264,3 +265,95 @@ export function toProductPayload(v: ProductValues) {
   };
 }
 export type ProductPayload = ReturnType<typeof toProductPayload>;
+
+/* ----------------------------- Price table ---------------------------- */
+
+/** Metal family of a metal: "14K" for 14K yellow/white/rose, else its code (PT950, AG925). */
+export const metalGroupOf = (m: { code: string; karat?: number | null }) =>
+  m.karat ? `${m.karat}K` : m.code;
+
+const GROUP_ORDER = ["AG925", "10K", "14K", "18K", "PT950"];
+const byGroupOrder = (a: string, b: string) =>
+  (GROUP_ORDER.indexOf(a) + 1 || 99) - (GROUP_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b);
+
+/** Whole rupees, or empty for "no price". */
+const rupeesText = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^d{1,8}$/.test(v), "Whole rupees");
+
+export const priceTableSchema = z.object({
+  cells: z.array(
+    z
+      .object({
+        metalGroup: z.string(),
+        carat: z.number().nullable(),
+        price: rupeesText,
+        was: rupeesText,
+        available: z.boolean(),
+      })
+      .refine((c) => c.was === "" || c.price !== "", {
+        message: "Enter the price first",
+        path: ["was"],
+      })
+      .refine((c) => c.was === "" || c.price === "" || Number(c.was) >= Number(c.price), {
+        message: "Lower than the price",
+        path: ["was"],
+      }),
+  ),
+});
+export type PriceTableValues = z.infer<typeof priceTableSchema>;
+
+/**
+ * Grid of metal families (from the product's metals) × centre-stone carats (from its stone
+ * options), plus any rows already saved. A product without carat options has one row (null).
+ */
+export function priceTableLayout(product: AdminProduct, metals: Lookups["metals"]) {
+  const selected = metals.filter((m) => product.metalIds.includes(m.id));
+  const groups = [
+    ...new Set([...selected.map(metalGroupOf), ...product.variants.map((v) => v.metalGroup)]),
+  ].sort(byGroupOrder);
+  const carats = [
+    ...new Set([
+      ...product.stones.filter((s) => s.isCenter).map((s) => s.carat),
+      ...product.variants.flatMap((v) => (v.carat === null ? [] : [v.carat])),
+    ]),
+  ].sort((a, b) => a - b);
+  const stoneCarats = new Set(product.stones.filter((s) => s.isCenter).map((s) => s.carat));
+  return { groups, carats: carats.length ? carats : [null], stoneCarats };
+}
+
+export function priceTableDefaults(
+  product: AdminProduct,
+  layout: ReturnType<typeof priceTableLayout>,
+): PriceTableValues {
+  return {
+    cells: layout.carats.flatMap((carat) =>
+      layout.groups.map((metalGroup) => {
+        const v = product.variants.find((x) => x.metalGroup === metalGroup && x.carat === carat);
+        return {
+          metalGroup,
+          carat,
+          price: v ? String(paiseToRupees(v.pricePaise)) : "",
+          was: v?.compareAtPaise ? String(paiseToRupees(v.compareAtPaise)) : "",
+          available: v?.available ?? true,
+        };
+      }),
+    ),
+  };
+}
+
+/** Default crossed-out price: 35% off, i.e. price ÷ 0.65 rounded up to ₹100. */
+export const autoWasPrice = (price: number) => Math.ceil(price / 0.65 / 100) * 100;
+
+export const toVariantsPayload = (v: PriceTableValues) =>
+  v.cells
+    .filter((c) => c.price !== "")
+    .map((c) => ({
+      metalGroup: c.metalGroup,
+      carat: c.carat,
+      pricePaise: rupeesToPaise(Number(c.price)),
+      compareAtPaise: c.was === "" ? null : rupeesToPaise(Number(c.was)),
+      available: c.available,
+    }));
+export type VariantPayload = ReturnType<typeof toVariantsPayload>[number];

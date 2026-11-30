@@ -31,7 +31,13 @@ export const lookupsSchema = z.object({
   shapes: z.array(idName),
   styles: z.array(idName),
   metals: z.array(
-    z.object({ id: z.string(), code: z.string(), name: z.string(), active: z.boolean() }),
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      karat: z.number().nullable().optional(),
+      active: z.boolean(),
+    }),
   ),
   stoneTypes: z.array(
     z.object({ id: z.string(), code: z.string(), name: z.string(), grade: z.string().nullable() }),
@@ -134,6 +140,16 @@ export const productMediaSchema = z.object({
   sort: z.number(),
 });
 
+/** One cell of a product's fixed price table (metal family × centre-stone carat). */
+export const productVariantSchema = z.object({
+  sku: z.string(),
+  metalGroup: z.string(),
+  carat: z.number().nullable(),
+  pricePaise: z.number(),
+  compareAtPaise: z.number().nullable(),
+  available: z.boolean(),
+});
+
 export const adminProductSchema = z.object({
   id: z.string(),
   sku: z.string(),
@@ -169,6 +185,8 @@ export const adminProductSchema = z.object({
       isDefault: z.boolean(),
     }),
   ),
+  /** Fixed price table; empty = priced by the weight × rate formula. */
+  variants: z.array(productVariantSchema).default([]),
 });
 
 export const uploadSignatureSchema = z.object({
@@ -180,7 +198,27 @@ export const uploadSignatureSchema = z.object({
   limits: z.object({ imageMb: z.number(), videoMb: z.number() }),
 });
 
+/** POST /admin/products/import — one product from a Shopify products.json file. */
+export const importResultSchema = z.object({
+  action: z.enum(["created", "updated", "dry-run"]),
+  id: z.string().nullable(),
+  sku: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  metals: z.array(z.string()),
+  carats: z.array(z.number()),
+  prices: z.number(),
+  photos: z.number(),
+  uploaded: z.number(),
+  shapes: z.array(z.string()),
+  stone: z.enum(["LAB_DIAMOND", "MOISSANITE"]).optional(),
+  /** Category the product went to, e.g. "band" (detected when importing with "auto"). */
+  kind: z.string().optional(),
+});
+
 export type AuthUser = z.infer<typeof authUserSchema>;
+export type ImportResult = z.infer<typeof importResultSchema>;
+export type ProductVariant = z.infer<typeof productVariantSchema>;
 export type Lookups = z.infer<typeof lookupsSchema>;
 export type AdminCategory = z.infer<typeof adminCategorySchema>;
 export type AdminStyle = z.infer<typeof adminStyleSchema>;
