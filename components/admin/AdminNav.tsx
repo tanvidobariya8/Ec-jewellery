@@ -9,6 +9,7 @@ import {
   Scale,
   Sparkles,
   Tags,
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<AdminHref, typeof Gem> = {
   "/admin": LayoutDashboard,
   "/admin/products": Package,
+  "/admin/import": Upload,
   "/admin/categories": Tags,
   "/admin/collections": Layers,
   "/admin/styles": Sparkles,

@@ -64,7 +64,9 @@ export function ProductHeader({ product }: ProductHeaderProps) {
         <p className="mt-5 text-sm leading-relaxed text-foreground">{specs.join(" • ")}</p>
       )}
       {product.description && (
-        <p className="mt-3 text-sm leading-relaxed text-muted">{product.description}</p>
+        <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted">
+          {product.description}
+        </p>
       )}
     </div>
   );
