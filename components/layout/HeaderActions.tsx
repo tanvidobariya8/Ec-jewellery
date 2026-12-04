@@ -1,6 +1,7 @@
-import { Search, ShoppingBag, User } from "lucide-react";
+import { Search, User } from "lucide-react";
 import Link from "next/link";
 
+import { BagLink } from "@/components/layout/BagLink";
 import { cn } from "@/lib/utils";
 
 const iconLinkClasses =
@@ -27,10 +28,7 @@ export function HeaderActions({ className }: HeaderActionsProps) {
       >
         <User aria-hidden="true" className="size-5" strokeWidth={1.5} />
       </Link>
-      {/* Phase 4: show cart item count badge from the cart store. */}
-      <Link href="/cart" aria-label="Shopping bag" className={iconLinkClasses}>
-        <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.5} />
-      </Link>
+      <BagLink className={iconLinkClasses} />
     </div>
   );
 }

@@ -1,0 +1,51 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ShoppingBag } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/Button";
+import { useShopSettings } from "@/hooks/useShopSettings";
+import { userMessage } from "@/lib/api/client";
+import { addToBag, type AddToBagInput } from "@/lib/api/shop";
+
+type AddToBagProps = {
+  input: Omit<AddToBagInput, "qty">;
+  /** Rings need a size before they can go in the bag. */
+  needsRingSize: boolean;
+};
+
+/** Adds the configured product to the bag; the BE validates and prices it. */
+export function AddToBag({ input, needsRingSize }: AddToBagProps) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { country, displayCurrency: currency } = useShopSettings();
+
+  const add = useMutation({
+    mutationFn: () => addToBag(input, country, currency),
+    onSuccess: (cart) => {
+      queryClient.setQueryData(["cart", country, currency], cart);
+      toast.success("Added to your bag", {
+        action: { label: "View bag", onClick: () => router.push("/cart") },
+      });
+    },
+    onError: (error) => toast.error(userMessage(error, "Could not add this to your bag.")),
+  });
+
+  const onClick = () => {
+    if (needsRingSize && input.ringSize === null) {
+      toast.error("Please select your ring size first.");
+      document.getElementById("ring-size")?.scrollIntoView({ block: "center" });
+      return;
+    }
+    add.mutate();
+  };
+
+  return (
+    <Button size="lg" className="w-full" onClick={onClick} disabled={add.isPending}>
+      <ShoppingBag aria-hidden="true" className="size-4" />
+      {add.isPending ? "Adding…" : "Add to bag"}
+    </Button>
+  );
+}

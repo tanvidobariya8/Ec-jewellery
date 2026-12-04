@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Layers,
   Package,
+  Receipt,
   Scale,
   Sparkles,
   Tags,
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 const ICONS: Record<AdminHref, typeof Gem> = {
   "/admin": LayoutDashboard,
+  "/admin/orders": Receipt,
   "/admin/products": Package,
   "/admin/import": Upload,
   "/admin/categories": Tags,

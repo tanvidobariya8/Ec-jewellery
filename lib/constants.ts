@@ -222,6 +222,7 @@ export const STONE_LABELS: Record<"LAB_DIAMOND" | "MOISSANITE" | "PEARL", string
 /** US ring sizes 3–14 in quarter steps. */
 export const RING_SIZES: number[] = Array.from({ length: 45 }, (_, i) => 3 + i * 0.25);
 
+/** Display currencies. INR is display-only: PayPal charges EUR/USD/GBP at checkout. */
 export const CURRENCIES: { code: CurrencyCode; label: string; symbol: string }[] = [
   { code: "INR", label: "INR", symbol: "₹" },
   { code: "EUR", label: "EUR", symbol: "€" },
@@ -229,7 +230,20 @@ export const CURRENCIES: { code: CurrencyCode; label: string; symbol: string }[]
   { code: "GBP", label: "GBP", symbol: "£" },
 ];
 
-export const DEFAULT_CURRENCY: CurrencyCode = "INR";
+export const DEFAULT_CURRENCY: CurrencyCode = "EUR";
+
+/**
+ * Tax notes shown with prices: prices are INR + Indian GST, converted to the visitor's
+ * currency; the delivery country's import duty / VAT is not included.
+ */
+export const PRICE_NOTES = {
+  product: "Incl. GST. Shipping is added at checkout.",
+  importDuties:
+    "Import duties and taxes of the delivery country are not included and may be charged by the carrier on delivery.",
+} as const;
+
+/** Visitors are mostly in Germany: default delivery country (sets the currency). */
+export const DEFAULT_COUNTRY = "DE";
 
 /** Production + delivery times (client brief §11 Q3). */
 export const LEAD_TIMES = {
@@ -243,6 +257,7 @@ export const LEAD_TIMES = {
 
 export const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/import", label: "Import products" },
   { href: "/admin/categories", label: "Categories" },

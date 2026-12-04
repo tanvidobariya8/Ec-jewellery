@@ -52,6 +52,8 @@ export const productListItemSchema = z.object({
   isBestSeller: z.boolean(),
   /** Cheapest configuration in whole INR (BE-computed, no GST); null = price on request. */
   fromPriceInr: z.number().nullable().default(null),
+  /** Crossed-out "was" price for the from price (INR, before tax) */
+  compareAtInr: z.number().nullable().default(null),
 });
 
 export const productDetailSchema = z.object({
@@ -105,7 +107,14 @@ export const productDetailSchema = z.object({
   rating: z.object({ count: z.number(), average: z.number().nullable() }),
   /** INR price per metal × centre stone, calculated by the BE. Empty = price on request. */
   prices: z
-    .array(z.object({ metal: z.string(), stone: z.string().nullable(), priceInr: z.number() }))
+    .array(
+      z.object({
+        metal: z.string(),
+        stone: z.string().nullable(),
+        priceInr: z.number(),
+        compareAtInr: z.number().nullable().default(null),
+      }),
+    )
     .default([]),
   seo: z.object({ title: z.string().nullable(), description: z.string().nullable() }),
 });
