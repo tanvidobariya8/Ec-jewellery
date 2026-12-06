@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { QueryState } from "@/components/admin/QueryState";
 import { ShapeForm } from "@/components/admin/ShapeForm";
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { adminMessage, createShape, deleteShape, getShapes, updateShape } from "@/lib/api/admin";
 import type { AdminShape } from "@/lib/api/admin-schemas";
 import { toShapePayload, type ShapeValues } from "@/lib/validations/admin";
@@ -40,7 +41,7 @@ export function ShapesManager() {
     }
   };
 
-  const remove = useMutation({
+  const remove = useGuardedMutation({
     mutationFn: (s: AdminShape) => deleteShape(s.id),
     onSuccess: () => {
       toast.success("Shape deleted");

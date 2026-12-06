@@ -97,7 +97,7 @@ export function CategoryForm({ category, parents, onSubmit }: CategoryFormProps)
           )}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save category"}
       </Button>
     </form>

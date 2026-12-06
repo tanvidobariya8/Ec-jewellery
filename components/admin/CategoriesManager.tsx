@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { CategoryForm } from "@/components/admin/CategoryForm";
 import { QueryState } from "@/components/admin/QueryState";
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import {
   adminMessage,
   createCategory,
@@ -45,7 +46,7 @@ export function CategoriesManager() {
     }
   };
 
-  const remove = useMutation({
+  const remove = useGuardedMutation({
     mutationFn: (c: AdminCategory) => deleteCategory(c.id),
     onSuccess: () => {
       toast.success("Category deleted");

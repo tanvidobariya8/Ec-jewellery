@@ -1,10 +1,11 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 text-xs font-medium tracking-label whitespace-nowrap uppercase transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 text-xs font-medium tracking-label whitespace-nowrap uppercase transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-wait",
   {
     variants: {
       variant: {
@@ -32,11 +33,39 @@ type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** Render the child element (e.g. a Link) with button styles. */
     asChild?: boolean;
+    /** Shows a spinner and disables the button, so a slow request cannot be sent twice. */
+    loading?: boolean;
   };
 
-export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
-  const Component = asChild ? Slot.Root : "button";
-  return <Component className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size }), className);
+  if (asChild) {
+    return (
+      <Slot.Root className={classes} {...props}>
+        {children}
+      </Slot.Root>
+    );
+  }
+  return (
+    <button
+      className={classes}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading && <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />}
+      {children}
+    </button>
+  );
 }
 
 export { buttonVariants };

@@ -18,6 +18,7 @@ export function useCart({ forPayment = false }: { forPayment?: boolean } = {}) {
     queryKey: ["cart", country, cartCurrency],
     queryFn: () => getCart(country, cartCurrency),
     staleTime: 30 * 1000,
+    enabled: settings.hydrated,
   });
   /** `cartCurrency` is the currency the bag is priced in; `currency` is the payment one. */
   return { ...settings, cartCurrency, cart };

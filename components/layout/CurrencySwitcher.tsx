@@ -2,7 +2,6 @@
 
 import { ChevronDown } from "lucide-react";
 import { Select } from "radix-ui";
-import { useEffect } from "react";
 
 import { CURRENCIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -16,10 +15,6 @@ type CurrencySwitcherProps = {
 export function CurrencySwitcher({ className }: CurrencySwitcherProps) {
   const currency = useCurrencyStore((state) => state.currency);
   const setCurrency = useCurrencyStore((state) => state.setCurrency);
-
-  useEffect(() => {
-    void useCurrencyStore.persist.rehydrate();
-  }, []);
 
   return (
     <Select.Root value={currency} onValueChange={(value) => setCurrency(value as CurrencyCode)}>

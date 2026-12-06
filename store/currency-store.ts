@@ -19,7 +19,7 @@ export const useCurrencyStore = create<CurrencyState>()(
       currency: DEFAULT_CURRENCY,
       setCurrency: (currency) => set({ currency }),
     }),
-    // skipHydration avoids server/client mismatch; rehydrated in CurrencySwitcher.
+    // skipHydration avoids server/client mismatch; rehydrated once in Providers.
     { name: "efj-currency", skipHydration: true },
   ),
 );

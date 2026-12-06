@@ -75,7 +75,7 @@ export function ContactForm() {
           {...register("message")}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Sending…" : "Send message"}
       </Button>
     </form>

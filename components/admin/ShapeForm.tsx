@@ -80,7 +80,7 @@ export function ShapeForm({ shape, onSubmit }: ShapeFormProps) {
           {...register("sort", { valueAsNumber: true })}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save shape"}
       </Button>
     </form>

@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Loader2, Trash2, Upload } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 
@@ -29,7 +29,13 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: ["admin", "product", productId] });
 
+  // One change at a time: a second click on move / remove would act on a stale order.
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
   const run = async (action: () => Promise<unknown>, success?: string) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     try {
       await action();
       if (success) toast.success(success);
@@ -37,12 +43,14 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
       toast.error(adminMessage(error));
     } finally {
       await refresh();
+      busyRef.current = false;
+      setBusy(false);
     }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: { "image/*": [], "video/*": [] },
-    disabled: isUploading,
+    disabled: isUploading || busy,
     onDrop: (files) =>
       run(
         async () => {
@@ -104,7 +112,7 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
           onChange={(e) => setPasteUrl(e.target.value)}
           className="h-11 py-2"
         />
-        <Button type="submit" variant="outline" className="shrink-0">
+        <Button type="submit" variant="outline" className="shrink-0" disabled={busy}>
           Add URL
         </Button>
       </form>
@@ -132,7 +140,7 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
                   variant="link"
                   size="icon"
                   aria-label="Move earlier"
-                  disabled={index === 0}
+                  disabled={busy || index === 0}
                   onClick={() => move(index, -1)}
                 >
                   <ArrowUp aria-hidden="true" className="size-4" />
@@ -141,7 +149,7 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
                   variant="link"
                   size="icon"
                   aria-label="Move later"
-                  disabled={index === media.length - 1}
+                  disabled={busy || index === media.length - 1}
                   onClick={() => move(index, 1)}
                 >
                   <ArrowDown aria-hidden="true" className="size-4" />
@@ -152,6 +160,7 @@ export function ProductMediaManager({ productId, productName, media }: Props) {
                 size="icon"
                 aria-label="Remove"
                 className="text-danger"
+                disabled={busy}
                 onClick={() =>
                   window.confirm("Remove this file from the product?") &&
                   void run(() => deleteProductMedia(productId, m.id), "Removed")

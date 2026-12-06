@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -51,8 +52,10 @@ export function ProductEditor({ productId }: { productId?: string }) {
     }
   };
 
+  const [deleting, setDeleting] = useState(false);
   const remove = async () => {
-    if (!productId || !window.confirm("Delete this product permanently?")) return;
+    if (deleting || !productId || !window.confirm("Delete this product permanently?")) return;
+    setDeleting(true);
     try {
       await deleteProduct(productId);
       toast.success("Product deleted");
@@ -60,6 +63,7 @@ export function ProductEditor({ productId }: { productId?: string }) {
       router.replace("/admin/products");
     } catch (error) {
       toast.error(adminMessage(error));
+      setDeleting(false);
     }
   };
 
@@ -87,8 +91,9 @@ export function ProductEditor({ productId }: { productId?: string }) {
                 size="sm"
                 className="border-danger text-danger"
                 onClick={remove}
+                loading={deleting}
               >
-                <Trash2 aria-hidden="true" className="size-4" /> Delete
+                {!deleting && <Trash2 aria-hidden="true" className="size-4" />} Delete
               </Button>
             </>
           )

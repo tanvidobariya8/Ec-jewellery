@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 
+import { useStoresHydrated } from "@/hooks/useStoresHydrated";
 import {
   type CartCurrency,
   getPricingContext,
@@ -32,15 +32,13 @@ export function useShopSettings() {
   const currency: ShopCurrency = isShopCurrency(stored) ? stored : "EUR";
   const displayCurrency: CartCurrency = stored;
 
-  useEffect(() => {
-    void useCountryStore.persist.rehydrate();
-    void useCurrencyStore.persist.rehydrate();
-  }, []);
+  const hydrated = useStoresHydrated();
 
   const context = useQuery({
     queryKey: ["pricing-context", country],
     queryFn: () => getPricingContext(country),
     staleTime: 10 * 60 * 1000,
+    enabled: hydrated,
   });
 
   /** Changing the delivery country also switches to that country's currency. */
@@ -50,6 +48,7 @@ export function useShopSettings() {
   };
 
   return {
+    hydrated,
     country,
     setCountry,
     currency,

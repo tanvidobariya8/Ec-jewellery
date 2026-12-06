@@ -127,7 +127,7 @@ export function ProductForm({ product, lookups, onSubmit }: ProductFormProps) {
       </Section>
 
       <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-border bg-background/95 px-4 py-4 sm:-mx-8 sm:px-8">
-        <Button type="submit" disabled={formState.isSubmitting}>
+        <Button type="submit" loading={formState.isSubmitting}>
           {formState.isSubmitting ? "Saving…" : product ? "Save changes" : "Create product"}
         </Button>
         {Object.keys(formState.errors).length > 0 && (

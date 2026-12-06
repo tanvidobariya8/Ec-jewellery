@@ -116,7 +116,7 @@ export function PricingSettingsForm({ settings }: { settings: PricingSetting[] }
           </FormField>
         ))}
       </div>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save settings"}
       </Button>
     </form>

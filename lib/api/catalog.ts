@@ -77,42 +77,24 @@ export async function getProductSlugs() {
   return page.items.map((product) => product.slug);
 }
 
-export type StyleTile = {
-  slug: string;
-  name: string;
-  count: number;
-  image: { url: string; alt: string } | null;
-};
+const styleTileSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  count: z.number(),
+  image: z.object({ url: z.string(), alt: z.string() }).nullable(),
+});
+export type StyleTile = z.infer<typeof styleTileSchema>;
 
 /**
  * "Shop rings by style" tiles for one stone type: each style with its ring count and that tab's
- * tile photo from Admin → Ring styles (or the first matching product's photo), in that tab's order.
- * A style shows when it has a tile photo or at least one ring for that stone.
+ * tile photo from Admin → Ring styles (or the first matching ring's photo), in that tab's order.
+ * One BE call builds every tile (`GET /styles/tiles`).
  */
 export async function getRingStyleTiles(stone: ShopFilters["stone"]): Promise<StyleTile[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("catalog", "products");
-  const styles = await getStyles();
-  const tiles = await Promise.all(
-    styles.map(async (style) => {
-      const query = toQuery({ category: "rings", style: style.slug, stone, pageSize: 1 });
-      const page = await apiGet(`/products${query}`, paginated(productListItemSchema));
-      const isMoissanite = stone === "MOISSANITE";
-      const tileImage = isMoissanite ? style.moissaniteImage : style.image;
-      // The tab's own tile photo wins; otherwise the first matching ring's photo.
-      const image = tileImage
-        ? { url: tileImage, alt: `${style.name} ring` }
-        : (page.items[0]?.image ?? null);
-      const order = (isMoissanite ? style.moissaniteSort : style.sort) ?? 0;
-      const tile: StyleTile = { slug: style.slug, name: style.name, count: page.total, image };
-      return { tile, order };
-    }),
-  );
-  return tiles
-    .filter(({ tile }) => tile.count > 0 || tile.image !== null)
-    .sort((a, b) => a.order - b.order)
-    .map(({ tile }) => tile);
+  return apiGet(`/styles/tiles${toQuery({ category: "rings", stone })}`, z.array(styleTileSchema));
 }
 
 export type ShapeTile = {

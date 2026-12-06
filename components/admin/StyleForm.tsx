@@ -68,7 +68,7 @@ export function StyleForm({ style, onSubmit }: StyleFormProps) {
         register={register}
         errors={errors}
       />
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save style"}
       </Button>
     </form>

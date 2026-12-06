@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import { Suspense } from "react";
 
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Providers } from "@/components/providers/Providers";
 import { SITE } from "@/lib/constants";
 
@@ -37,6 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        {/* Page-loading bar at the top of the window (shop and admin). Reads the URL, so it
+            sits in its own Suspense boundary. */}
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -15,7 +15,7 @@ export const useCountryStore = create<CountryState>()(
       country: DEFAULT_COUNTRY,
       setCountry: (country) => set({ country }),
     }),
-    // skipHydration avoids server/client mismatch; rehydrated in useShopSettings.
+    // skipHydration avoids server/client mismatch; rehydrated once in Providers.
     { name: "efj-country", skipHydration: true },
   ),
 );

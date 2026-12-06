@@ -1,11 +1,12 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { useShopSettings } from "@/hooks/useShopSettings";
 import { userMessage } from "@/lib/api/client";
 import { addToBag, type AddToBagInput } from "@/lib/api/shop";
@@ -20,9 +21,9 @@ type AddToBagProps = {
 export function AddToBag({ input, needsRingSize }: AddToBagProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { country, displayCurrency: currency } = useShopSettings();
+  const { hydrated, country, displayCurrency: currency } = useShopSettings();
 
-  const add = useMutation({
+  const add = useGuardedMutation({
     mutationFn: () => addToBag(input, country, currency),
     onSuccess: (cart) => {
       queryClient.setQueryData(["cart", country, currency], cart);
@@ -43,8 +44,14 @@ export function AddToBag({ input, needsRingSize }: AddToBagProps) {
   };
 
   return (
-    <Button size="lg" className="w-full" onClick={onClick} disabled={add.isPending}>
-      <ShoppingBag aria-hidden="true" className="size-4" />
+    <Button
+      size="lg"
+      className="w-full"
+      onClick={onClick}
+      disabled={!hydrated}
+      loading={add.isPending}
+    >
+      {!add.isPending && <ShoppingBag aria-hidden="true" className="size-4" />}
       {add.isPending ? "Adding…" : "Add to bag"}
     </Button>
   );

@@ -63,7 +63,7 @@ export function OrderShipmentForm({ order }: { order: AdminOrder }) {
           {errors.carrier?.message ?? errors.trackingNo?.message ?? errors.trackingUrl?.message}
         </p>
       )}
-      <Button type="submit" size="sm" disabled={form.formState.isSubmitting}>
+      <Button type="submit" size="sm" loading={form.formState.isSubmitting}>
         Save tracking &amp; email customer
       </Button>
     </form>

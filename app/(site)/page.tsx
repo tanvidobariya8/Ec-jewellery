@@ -1,9 +1,12 @@
+import { Suspense } from "react";
+
 import { BestSellers } from "@/components/home/BestSellers";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { CustomBanner } from "@/components/home/CustomBanner";
 import { GuidanceBanner } from "@/components/home/GuidanceBanner";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { ReviewStrip } from "@/components/home/ReviewStrip";
+import { SectionSkeleton } from "@/components/home/SectionSkeleton";
 import { ShopByShape } from "@/components/home/ShopByShape";
 import { ShopByStyle } from "@/components/home/ShopByStyle";
 import { TrustBadges } from "@/components/home/TrustBadges";
@@ -64,17 +67,29 @@ async function HomeShapes() {
   return <ShopByShape shapes={await getShapeTiles()} />;
 }
 
-/** Section order is provisional — reorder freely when the final mockup arrives. */
+/**
+ * Section order is provisional — reorder freely when the final mockup arrives.
+ * Each data section streams in behind its own <Suspense>, so the hero and static sections
+ * show at once instead of waiting for the slowest catalogue request.
+ */
 export default function HomePage() {
   return (
     <>
       <HeroBanner banner={HERO_BANNER} />
-      <HomeRingStyles />
-      <HomeShapes />
-      <HomeBestSellers />
+      <Suspense fallback={<SectionSkeleton />}>
+        <HomeRingStyles />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton />}>
+        <HomeShapes />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton />}>
+        <HomeBestSellers />
+      </Suspense>
       <WhyLabGrown />
       <CustomBanner />
-      <HomeCategories />
+      <Suspense fallback={<SectionSkeleton tiles={4} />}>
+        <HomeCategories />
+      </Suspense>
       <GuidanceBanner />
       <ReviewStrip reviews={REVIEWS} />
       <TrustBadges />

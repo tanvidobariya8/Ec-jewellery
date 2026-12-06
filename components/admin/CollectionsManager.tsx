@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { QueryState } from "@/components/admin/QueryState";
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
 import {
   adminMessage,
@@ -55,7 +56,7 @@ function CollectionForm({
       <FormField id="col-description" label="Description" optional>
         <Textarea id="col-description" className="min-h-24" {...register("description")} />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save collection"}
       </Button>
     </form>
@@ -85,7 +86,7 @@ export function CollectionsManager() {
     }
   };
 
-  const remove = useMutation({
+  const remove = useGuardedMutation({
     mutationFn: (c: AdminCollection) => deleteCollection(c.id),
     onSuccess: () => {
       toast.success("Collection deleted");
@@ -129,6 +130,7 @@ export function CollectionsManager() {
                 size="icon"
                 aria-label={`Delete ${c.name}`}
                 className="text-danger"
+                disabled={remove.isPending}
                 onClick={() => window.confirm(`Delete "${c.name}"?`) && remove.mutate(c)}
               >
                 <Trash2 aria-hidden="true" className="size-4" />

@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { AdminNav } from "@/components/admin/AdminNav";
 import { QueryState } from "@/components/admin/QueryState";
@@ -29,7 +29,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   }, [session.signedOut, pathname, router]);
 
+  const [signingOut, setSigningOut] = useState(false);
   const signOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
     await logout().catch(() => undefined);
     queryClient.clear();
     router.replace("/admin/login");
@@ -54,7 +57,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <p className="text-sm text-muted">
           {session.data.email} is not an admin account. Sign in with an admin account.
         </p>
-        <Button onClick={signOut}>Sign out</Button>
+        <Button onClick={signOut} loading={signingOut}>
+          Sign out
+        </Button>
       </main>
     );
   }
@@ -82,7 +87,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={signOut}
-            className="flex items-center gap-2 px-3 py-2 text-left text-sm text-muted hover:text-primary"
+            disabled={signingOut}
+            className="flex items-center gap-2 px-3 py-2 text-left text-sm text-muted hover:text-primary disabled:opacity-50"
           >
             <LogOut aria-hidden="true" className="size-4" /> Sign out
           </button>

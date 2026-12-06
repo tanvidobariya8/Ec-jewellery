@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -11,7 +12,6 @@ import { toast } from "sonner";
 import { QueryStateMessage } from "@/components/cart/QueryStateMessage";
 import { CheckoutAddressFields } from "@/components/checkout/CheckoutAddressFields";
 import { CheckoutSummary } from "@/components/checkout/CheckoutSummary";
-import { PayPalButtons } from "@/components/checkout/PayPalButtons";
 import { ShippingMethodPicker } from "@/components/checkout/ShippingMethodPicker";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/hooks/useCart";
@@ -20,6 +20,15 @@ import { capturePayPalOrder, createPayPalOrder } from "@/lib/api/shop";
 import { checkoutSchema, type CheckoutValues } from "@/lib/validations/checkout";
 
 const LAST_ORDER_KEY = "efj-last-order";
+
+/** PayPal's button code is only needed on this page, once the bag has loaded. */
+const PayPalButtons = dynamic(
+  () => import("@/components/checkout/PayPalButtons").then((m) => m.PayPalButtons),
+  {
+    ssr: false,
+    loading: () => <div className="h-28 animate-pulse bg-surface" aria-busy="true" />,
+  },
+);
 
 /** BE messages (declined payment, payments not set up…) are written for customers. */
 const message = (error: unknown, fallback: string) =>

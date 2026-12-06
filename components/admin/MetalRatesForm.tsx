@@ -1,10 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { Input } from "@/components/ui/FormField";
 import { adminMessage, updateMetal, updateMetalRates } from "@/lib/api/admin";
 import type { AdminMetal } from "@/lib/api/admin-schemas";
@@ -47,7 +48,7 @@ export function MetalRatesForm({ metals }: { metals: AdminMetal[] }) {
     }
   };
 
-  const toggle = useMutation({
+  const toggle = useGuardedMutation({
     mutationFn: (m: AdminMetal) => updateMetal(m.id, { active: !m.active }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: METALS_KEY }),
     onError: (error) => toast.error(adminMessage(error)),
@@ -103,7 +104,7 @@ export function MetalRatesForm({ metals }: { metals: AdminMetal[] }) {
           </tbody>
         </table>
       </div>
-      <Button type="submit" className="mt-6" disabled={formState.isSubmitting}>
+      <Button type="submit" className="mt-6" loading={formState.isSubmitting}>
         {formState.isSubmitting ? "Saving…" : "Save rates"}
       </Button>
     </form>

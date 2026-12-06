@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -13,7 +13,10 @@ import { fromMinor } from "@/lib/pricing";
 type CartLineRowProps = {
   line: CartLine;
   currency: CartCurrency;
+  /** Some bag line is being updated: all quantity / remove buttons wait for it. */
   busy: boolean;
+  /** This line is the one being updated (shows a spinner). */
+  updating?: boolean;
   onQty: (qty: number) => void;
   onRemove: () => void;
 };
@@ -21,12 +24,24 @@ type CartLineRowProps = {
 const MAX_QTY = 10;
 
 /** One bag line: photo, chosen options, quantity stepper and price. */
-export function CartLineRow({ line, currency, busy, onQty, onRemove }: CartLineRowProps) {
+export function CartLineRow({
+  line,
+  currency,
+  busy,
+  updating = false,
+  onQty,
+  onRemove,
+}: CartLineRowProps) {
   if (!line.available) {
     return (
       <li className="flex items-center justify-between gap-4 border-b border-border py-6 text-sm">
         <p className="text-muted">This item is no longer available.</p>
-        <button type="button" onClick={onRemove} className="text-xs text-danger underline">
+        <button
+          type="button"
+          onClick={onRemove}
+          disabled={busy}
+          className="text-xs text-danger underline disabled:opacity-40"
+        >
           Remove
         </button>
       </li>
@@ -82,8 +97,16 @@ export function CartLineRow({ line, currency, busy, onQty, onRemove }: CartLineR
             >
               <Minus aria-hidden="true" className="size-3" />
             </button>
-            <span aria-live="polite" className="w-8 text-center text-sm">
-              {line.qty}
+            <span
+              aria-live="polite"
+              aria-busy={updating}
+              className="inline-flex w-8 justify-center text-sm"
+            >
+              {updating ? (
+                <Loader2 aria-label="Updating" className="size-4 animate-spin text-muted" />
+              ) : (
+                line.qty
+              )}
             </span>
             <button
               type="button"
@@ -99,7 +122,7 @@ export function CartLineRow({ line, currency, busy, onQty, onRemove }: CartLineR
             type="button"
             onClick={onRemove}
             disabled={busy}
-            className="inline-flex items-center gap-1 text-xs text-muted hover:text-danger"
+            className="inline-flex items-center gap-1 text-xs text-muted hover:text-danger disabled:opacity-40"
           >
             <Trash2 aria-hidden="true" className="size-3.5" /> Remove
           </button>

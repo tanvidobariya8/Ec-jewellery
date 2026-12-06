@@ -69,7 +69,7 @@ export function OrderStatusForm({ order }: { order: AdminOrder }) {
       {form.formState.errors.status && (
         <p className="text-xs text-danger">{form.formState.errors.status.message}</p>
       )}
-      <Button type="submit" size="sm" disabled={form.formState.isSubmitting}>
+      <Button type="submit" size="sm" loading={form.formState.isSubmitting}>
         Update status
       </Button>
     </form>

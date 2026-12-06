@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { QueryState } from "@/components/admin/QueryState";
 import { StonePriceForm } from "@/components/admin/StonePriceForm";
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { useLookups } from "@/hooks/useLookups";
 import {
   adminMessage,
@@ -43,7 +44,7 @@ export function StonePricesManager() {
     }
   };
 
-  const remove = useMutation({
+  const remove = useGuardedMutation({
     mutationFn: (p: StonePrice) => deleteStonePrice(p.id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
     onError: (error) => toast.error(adminMessage(error)),
@@ -100,6 +101,7 @@ export function StonePricesManager() {
                         size="icon"
                         aria-label="Delete price"
                         className="text-danger"
+                        disabled={remove.isPending}
                         onClick={() => window.confirm("Delete this price row?") && remove.mutate(p)}
                       >
                         <Trash2 aria-hidden="true" className="size-4" />

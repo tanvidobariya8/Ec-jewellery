@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { QueryState } from "@/components/admin/QueryState";
 import { StyleForm } from "@/components/admin/StyleForm";
 import { Button } from "@/components/ui/Button";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { adminMessage, createStyle, deleteStyle, getStyles, updateStyle } from "@/lib/api/admin";
 import type { AdminStyle } from "@/lib/api/admin-schemas";
 import { toStylePayload, type StyleValues } from "@/lib/validations/admin";
@@ -40,7 +41,7 @@ export function StylesManager() {
     }
   };
 
-  const remove = useMutation({
+  const remove = useGuardedMutation({
     mutationFn: (s: AdminStyle) => deleteStyle(s.id),
     onSuccess: () => {
       toast.success("Style deleted");

@@ -110,7 +110,7 @@ export function StonePriceForm({ price, lookups, onSubmit }: StonePriceFormProps
           )}
         />
       </FormField>
-      <Button type="submit" disabled={isSubmitting}>
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Saving…" : "Save price"}
       </Button>
     </form>

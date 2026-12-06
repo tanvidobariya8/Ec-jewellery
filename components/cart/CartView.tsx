@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { ShipToSelects } from "@/components/cart/ShipToSelects";
 import { QueryStateMessage } from "@/components/cart/QueryStateMessage";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/hooks/useCart";
+import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { userMessage } from "@/lib/api/client";
 import { removeBagItem, updateBagItem } from "@/lib/api/shop";
 import { formatPrice } from "@/lib/currency";
@@ -22,7 +23,7 @@ export function CartView() {
   const { cart, context, country, cartCurrency: currency, setCountry, setCurrency } = useCart();
   const key = ["cart", country, currency];
 
-  const change = useMutation({
+  const change = useGuardedMutation({
     mutationFn: ({ id, qty }: { id: string; qty: number | null }) =>
       qty === null
         ? removeBagItem(id, country, currency)
@@ -68,6 +69,7 @@ export function CartView() {
               line={line}
               currency={currency}
               busy={change.isPending}
+              updating={change.isPending && change.variables?.id === line.id}
               onQty={(qty) => change.mutate({ id: line.id, qty })}
               onRemove={() => change.mutate({ id: line.id, qty: null })}
             />

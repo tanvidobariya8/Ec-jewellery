@@ -114,7 +114,7 @@ export function PriceTableEditor({ product, metals }: PriceTableEditorProps) {
         </table>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button type="submit" disabled={formState.isSubmitting}>
+        <Button type="submit" loading={formState.isSubmitting}>
           <Save aria-hidden="true" className="size-4" /> Save price table
         </Button>
         <Button type="button" variant="outline" onClick={fillWas}>
