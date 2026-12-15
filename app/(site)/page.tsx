@@ -6,7 +6,6 @@ import { CustomBanner } from "@/components/home/CustomBanner";
 import { GuidanceBanner } from "@/components/home/GuidanceBanner";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { HeroSlider } from "@/components/home/HeroSlider";
-import { ReviewStrip } from "@/components/home/ReviewStrip";
 import { SectionSkeleton } from "@/components/home/SectionSkeleton";
 import { ShopByShape } from "@/components/home/ShopByShape";
 import { ShopByStyle } from "@/components/home/ShopByStyle";
@@ -16,7 +15,7 @@ import { getBestSellers, getCategories, getRingStyleTiles, getShapeTiles } from 
 import { getBanners, getPortfolio } from "@/lib/api/content";
 import { STONE_TYPES } from "@/lib/constants";
 import { customBanner, heroSlides } from "@/lib/home-banners";
-import { CUSTOM_BANNER, HERO_BANNER, HOME_CATEGORIES, REVIEWS } from "@/lib/mock/home";
+import { CUSTOM_BANNER, HERO_BANNER, HOME_CATEGORIES } from "@/lib/mock/home";
 
 /** Hero slides from Admin → Banners; the built-in hero when the API is down or empty. */
 async function HomeHero() {
@@ -113,7 +112,6 @@ export default function HomePage() {
         <HomeCategories />
       </Suspense>
       <GuidanceBanner />
-      <ReviewStrip reviews={REVIEWS} />
       <TrustBadges />
     </>
   );
