@@ -141,11 +141,7 @@ export function CheckoutView() {
             onCountry={setCountry}
           />
         </section>
-        <ShippingMethodPicker
-          options={data.shipping}
-          currency={currency}
-          register={form.register}
-        />
+        <ShippingMethodPicker options={data.shipping} currency={currency} />
 
         <div className="space-y-2">
           <label className="flex items-start gap-3 text-sm">

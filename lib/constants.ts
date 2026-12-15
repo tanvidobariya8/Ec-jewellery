@@ -259,8 +259,8 @@ export const DEFAULT_COUNTRY = "DE";
 
 /** Production + delivery times (client brief §11 Q3). */
 export const LEAD_TIMES = {
-  craftingDays: "7–10 business days",
-  deliveryDays: "4–7 business days",
+  craftingDays: "10–12 days",
+  deliveryDays: "12–15 days",
 } as const;
 
 /* ------------------------------------------------------------------ */

@@ -22,7 +22,7 @@ export const pricingContextSchema = z.object({
   currencies: z.array(z.object({ code: z.enum(SHOP_CURRENCIES), rateFromInr: z.number() })),
   shipping: z.array(
     z.object({
-      method: z.enum(["economy", "express"]),
+      method: z.literal("economy"),
       priceInr: z.number(),
       price: z.number(),
       minDays: z.number(),
@@ -65,7 +65,7 @@ export const cartSchema = z.object({
   items: z.array(cartLineSchema),
   shipping: z.array(
     z.object({
-      method: z.enum(["economy", "express"]),
+      method: z.literal("economy"),
       price: z.number(),
       priceInr: z.number(),
       minDays: z.number(),
@@ -120,7 +120,7 @@ export type CheckoutPayload = {
     postalCode: string;
     country: string;
   };
-  shippingMethod: "economy" | "express";
+  shippingMethod: "economy";
   currency: ShopCurrency;
   acceptTerms: true;
 };

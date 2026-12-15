@@ -19,7 +19,7 @@ export const checkoutSchema = z.object({
     .trim()
     .regex(/^[A-Za-z0-9 -]{2,12}$/, "Please enter a valid postal code"),
   country: z.string().regex(/^[A-Z]{2}$/),
-  shippingMethod: z.enum(["economy", "express"]),
+  shippingMethod: z.literal("economy"),
   acceptTerms: z.literal(true, { error: "Please accept the terms to place your order" }),
 });
 

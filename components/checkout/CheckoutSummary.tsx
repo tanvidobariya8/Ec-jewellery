@@ -6,7 +6,7 @@ import { countryName, fromMinor } from "@/lib/pricing";
 type CheckoutSummaryProps = {
   cart: Cart;
   currency: ShopCurrency;
-  shippingMethod: "economy" | "express";
+  shippingMethod: "economy";
 };
 
 /** Items, subtotal, chosen shipping and total — all as calculated by the BE. */
@@ -44,7 +44,7 @@ export function CheckoutSummary({ cart, currency, shippingMethod }: CheckoutSumm
           <dd>{money(cart.subtotal)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt>Shipping ({shippingMethod})</dt>
+          <dt>Shipping</dt>
           <dd>{shipping ? money(shipping.price) : "—"}</dd>
         </div>
         <div className="flex justify-between border-t border-border pt-3 text-base font-medium">
