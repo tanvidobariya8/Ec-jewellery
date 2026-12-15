@@ -12,6 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Luxury e-commerce site for lab-grown diamond & moissanite jewellery (India + Germany).
 Full plan: [FE_PLAN.md](FE_PLAN.md). Backend plan: `../be/BE_PLAN.md`.
+The admin panel is a separate app in `../admin` (rules in `../admin/AGENTS.md`) — no admin code in this app.
 
 ## Stack
 
@@ -46,7 +47,7 @@ app/
     page.tsx    home
     shop/[category]/  about/  contact/  faq/  education/  ring-size/
     blog/[slug]/  policies/[slug]/  custom-jewelry/  cart/  account/
-  (admin)/      admin panel: admin/login + admin/(panel)/… (AdminShell guard, noindex). Admin UI lives in components/admin/, API in lib/api/admin.ts
+  api/revalidate/  cache refresh, called by the BE after edits in the admin app
   not-found.tsx · sitemap.ts · robots.ts
 components/
   ui/           generic primitives (Button, Container, FormField, Accordion, Stars…) — no business logic
@@ -147,6 +148,14 @@ Continue the current user request without reporting immediately. Routine debuggi
 
 Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
 
-Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

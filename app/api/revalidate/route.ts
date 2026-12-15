@@ -4,12 +4,18 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 
 /**
- * Called by the BE after admin edits (be/src/modules/admin/storefront-cache.service.ts)
+ * Called by the BE after edits in the admin app (`../admin`) (be/src/modules/admin/storefront-cache.service.ts)
  * so storefront pages show the change on the next visit instead of after the hourly refresh.
  */
 const bodySchema = z.object({
   tags: z
-    .array(z.string().regex(/^(catalog|products|product:[a-z0-9-]+)$/))
+    .array(
+      z
+        .string()
+        .regex(
+          /^(catalog|products|product:[a-z0-9-]+|faqs|blog|blog:[a-z0-9-]+|banners|portfolio)$/,
+        ),
+    )
     .min(1)
     .max(20),
 });

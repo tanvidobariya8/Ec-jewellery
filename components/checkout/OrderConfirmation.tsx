@@ -50,6 +50,16 @@ export function OrderConfirmation() {
                 <span>{formatPrice(fromMinor(item.unitPrice * item.qty), order.currency)}</span>
               </li>
             ))}
+            {order.shipping !== undefined && (
+              <li className="flex justify-between gap-4 text-muted">
+                <span>Shipping{order.shippingMethod && ` (${order.shippingMethod})`}</span>
+                <span>
+                  {order.shipping > 0
+                    ? formatPrice(fromMinor(order.shipping), order.currency)
+                    : "Free"}
+                </span>
+              </li>
+            )}
             <li className="flex justify-between gap-4 pt-2 font-medium">
               <span>Total paid</span>
               <span>{formatPrice(fromMinor(order.total), order.currency)}</span>

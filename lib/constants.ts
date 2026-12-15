@@ -242,6 +242,18 @@ export const PRICE_NOTES = {
     "Import duties and taxes of the delivery country are not included and may be charged by the carrier on delivery.",
 } as const;
 
+/**
+ * Cookie notice (GDPR / German TDDDG §25). The site only uses strictly necessary storage
+ * (bag, login, currency/country choice; PayPal at checkout), which needs no consent, so this
+ * is an information notice. Adding analytics or marketing tags later needs real opt-in.
+ */
+export const COOKIE_NOTICE = {
+  text: "We only use essential cookies and similar storage to keep your bag, your login and your currency choice. No tracking or advertising cookies.",
+  linkLabel: "Privacy Policy",
+  href: "/policies/privacy",
+  storageKey: "efj-cookie-notice",
+} as const;
+
 /** Visitors are mostly in Germany: default delivery country (sets the currency). */
 export const DEFAULT_COUNTRY = "DE";
 
@@ -252,20 +264,42 @@ export const LEAD_TIMES = {
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Admin panel                                                        */
+/* Custom jewellery form                                              */
 /* ------------------------------------------------------------------ */
 
-export const ADMIN_NAV = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/import", label: "Import products" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/collections", label: "Collections" },
-  { href: "/admin/styles", label: "Ring styles" },
-  { href: "/admin/shapes", label: "Stone shapes" },
-  { href: "/admin/pricing", label: "Metal rates & margin" },
-  { href: "/admin/stone-prices", label: "Stone prices" },
-] as const;
+export const NOT_SURE = "Not sure yet";
 
-export type AdminHref = (typeof ADMIN_NAV)[number]["href"];
+export const CUSTOM_JEWELLERY = {
+  types: [
+    "Engagement ring",
+    "Wedding band",
+    "Eternity ring",
+    "Other ring",
+    "Earrings",
+    "Pendant / necklace",
+    "Bracelet",
+    "Something else",
+  ],
+  steps: [
+    {
+      title: "Share your idea",
+      body: "Tell us what you have in mind and add sketches or reference photos.",
+    },
+    {
+      title: "Free CAD design",
+      body: "Our designers send you a price and a 3D CAD design to approve before anything is made.",
+    },
+    {
+      title: "Handcrafted for you",
+      body: "Once you approve, your piece is made to order, quality checked and shipped insured.",
+    },
+  ],
+  maxFiles: 5,
+  fileTypes: {
+    "image/jpeg": [".jpg", ".jpeg"],
+    "image/png": [".png"],
+    "image/webp": [".webp"],
+    "image/heic": [".heic"],
+    "application/pdf": [".pdf"],
+  },
+} as const;

@@ -11,7 +11,10 @@ export function ProductSpecs({ product }: ProductSpecsProps) {
   const rows: [string, string][] = [["SKU", product.sku]];
   if (product.shapes.length) rows.push(["Shape", product.shapes.map((s) => s.name).join(", ")]);
   if (product.styles.length) rows.push(["Style", product.styles.map((s) => s.name).join(", ")]);
-  rows.push(["Approx. metal weight", `${product.metalWeightG} g (14K)`]);
+  // Products priced from a fixed price list have no recorded weight (0).
+  if (product.metalWeightG > 0) {
+    rows.push(["Approx. metal weight", `${product.metalWeightG} g (14K)`]);
+  }
   for (const [key, value] of Object.entries(product.dimensions ?? {})) {
     rows.push([startCase(key), value]);
   }

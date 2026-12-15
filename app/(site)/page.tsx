@@ -5,6 +5,7 @@ import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { CustomBanner } from "@/components/home/CustomBanner";
 import { GuidanceBanner } from "@/components/home/GuidanceBanner";
 import { HeroBanner } from "@/components/home/HeroBanner";
+import { HeroSlider } from "@/components/home/HeroSlider";
 import { ReviewStrip } from "@/components/home/ReviewStrip";
 import { SectionSkeleton } from "@/components/home/SectionSkeleton";
 import { ShopByShape } from "@/components/home/ShopByShape";
@@ -12,8 +13,25 @@ import { ShopByStyle } from "@/components/home/ShopByStyle";
 import { TrustBadges } from "@/components/home/TrustBadges";
 import { WhyLabGrown } from "@/components/home/WhyLabGrown";
 import { getBestSellers, getCategories, getRingStyleTiles, getShapeTiles } from "@/lib/api/catalog";
+import { getBanners, getPortfolio } from "@/lib/api/content";
 import { STONE_TYPES } from "@/lib/constants";
-import { HERO_BANNER, HOME_CATEGORIES, REVIEWS } from "@/lib/mock/home";
+import { customBanner, heroSlides } from "@/lib/home-banners";
+import { CUSTOM_BANNER, HERO_BANNER, HOME_CATEGORIES, REVIEWS } from "@/lib/mock/home";
+
+/** Hero slides from Admin → Banners; the built-in hero when the API is down or empty. */
+async function HomeHero() {
+  const banners = await getBanners().catch(() => []);
+  return <HeroSlider slides={heroSlides(banners)} />;
+}
+
+/** "Custom made" band: Admin → Banners (SUB) copy + Admin → Portfolio photos. */
+async function HomeCustomBanner() {
+  const [banners, portfolio] = await Promise.all([
+    getBanners().catch(() => []),
+    getPortfolio().catch(() => []),
+  ]);
+  return <CustomBanner content={customBanner(banners, portfolio)} />;
+}
 
 /**
  * Home category tiles: the top-level categories from Admin → Categories (in their sort order,
@@ -75,7 +93,9 @@ async function HomeShapes() {
 export default function HomePage() {
   return (
     <>
-      <HeroBanner banner={HERO_BANNER} />
+      <Suspense fallback={<HeroBanner banner={HERO_BANNER} />}>
+        <HomeHero />
+      </Suspense>
       <Suspense fallback={<SectionSkeleton />}>
         <HomeRingStyles />
       </Suspense>
@@ -86,7 +106,9 @@ export default function HomePage() {
         <HomeBestSellers />
       </Suspense>
       <WhyLabGrown />
-      <CustomBanner />
+      <Suspense fallback={<CustomBanner content={CUSTOM_BANNER} />}>
+        <HomeCustomBanner />
+      </Suspense>
       <Suspense fallback={<SectionSkeleton tiles={4} />}>
         <HomeCategories />
       </Suspense>

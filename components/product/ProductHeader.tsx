@@ -5,7 +5,7 @@ import { STONE_TYPES } from "@/lib/constants";
 type ProductHeaderProps = {
   product: Pick<
     ProductDetail,
-    "name" | "sku" | "collection" | "rating" | "shapes" | "styles" | "stoneOptions" | "description"
+    "name" | "sku" | "collection" | "rating" | "shapes" | "styles" | "stoneOptions"
   >;
 };
 
@@ -35,7 +35,7 @@ function specLine(product: ProductHeaderProps["product"]) {
   ].filter(Boolean);
 }
 
-/** Product title with SKU, rating, a one-line spec summary and the description. */
+/** Product title with SKU, rating, and a one-line spec summary; the description sits below the price. */
 export function ProductHeader({ product }: ProductHeaderProps) {
   const specs = specLine(product);
 
@@ -62,11 +62,6 @@ export function ProductHeader({ product }: ProductHeaderProps) {
       </div>
       {specs.length > 0 && (
         <p className="mt-5 text-sm leading-relaxed text-foreground">{specs.join(" • ")}</p>
-      )}
-      {product.description && (
-        <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted">
-          {product.description}
-        </p>
       )}
     </div>
   );

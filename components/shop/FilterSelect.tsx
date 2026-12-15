@@ -18,6 +18,10 @@ type FilterSelectProps = {
   onChange: (value: string | null) => void;
   allLabel?: string;
   className?: string;
+  /** Marks a required choice that is still missing (red border, for screen readers too). */
+  invalid?: boolean;
+  /** id of the element that describes the error. */
+  describedBy?: string;
 };
 
 export function FilterSelect({
@@ -27,6 +31,8 @@ export function FilterSelect({
   onChange,
   allLabel = "All",
   className,
+  invalid = false,
+  describedBy,
 }: FilterSelectProps) {
   const current = options.find((option) => option.value === value);
 
@@ -37,9 +43,12 @@ export function FilterSelect({
     >
       <Select.Trigger
         aria-label={label}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         className={cn(
           "inline-flex h-10 min-w-36 items-center justify-between gap-2 border border-border bg-background px-3 text-left text-xs tracking-label uppercase hover:border-primary data-[state=open]:border-primary",
           current && "border-primary text-primary",
+          invalid && "border-danger",
           className,
         )}
       >

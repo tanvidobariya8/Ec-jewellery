@@ -91,6 +91,15 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               </Suspense>
             </div>
 
+            {product.description && (
+              <div className="mt-10">
+                <h2 className="mb-4 text-xs tracking-label uppercase">Description</h2>
+                <p className="text-sm leading-relaxed whitespace-pre-line text-muted">
+                  {product.description}
+                </p>
+              </div>
+            )}
+
             <div className="mt-10">
               <h2 className="mb-4 text-xs tracking-label uppercase">Details</h2>
               <ProductSpecs product={product} />

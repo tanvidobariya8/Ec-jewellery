@@ -13,6 +13,7 @@ type CheckoutSummaryProps = {
 export function CheckoutSummary({ cart, currency, shippingMethod }: CheckoutSummaryProps) {
   const shipping = cart.shipping.find((s) => s.method === shippingMethod);
   const total = cart.subtotal + (shipping?.price ?? 0);
+  const totalInr = cart.subtotalInr + (shipping?.priceInr ?? 0);
   const money = (minor: number) => formatPrice(fromMinor(minor), currency);
 
   return (
@@ -50,9 +51,14 @@ export function CheckoutSummary({ cart, currency, shippingMethod }: CheckoutSumm
           <dt>Total</dt>
           <dd>{money(total)}</dd>
         </div>
+        <div className="flex justify-between text-xs text-muted">
+          <dt>Total in Indian rupees</dt>
+          <dd>{formatPrice(totalInr, "INR")}</dd>
+        </div>
       </dl>
       <p className="text-xs text-muted">
-        Includes GST. Delivery to {countryName(cart.country)}: {PRICE_NOTES.importDuties}
+        Includes GST. You pay in {currency}; the rupee amount is for reference. Delivery to{" "}
+        {countryName(cart.country)}: {PRICE_NOTES.importDuties}
       </p>
     </div>
   );

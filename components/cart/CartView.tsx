@@ -6,7 +6,6 @@ import Link from "next/link";
 import { toast } from "sonner";
 
 import { CartLineRow } from "@/components/cart/CartLineRow";
-import { ShipToSelects } from "@/components/cart/ShipToSelects";
 import { QueryStateMessage } from "@/components/cart/QueryStateMessage";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/hooks/useCart";
@@ -17,10 +16,13 @@ import { formatPrice } from "@/lib/currency";
 import { PRICE_NOTES } from "@/lib/constants";
 import { fromMinor } from "@/lib/pricing";
 
-/** Shopping bag: lines, delivery country / currency, totals and the way to checkout. */
+/**
+ * Shopping bag: lines, totals and the way to checkout. Currency is chosen in the header;
+ * the delivery country is taken from the checkout address.
+ */
 export function CartView() {
   const queryClient = useQueryClient();
-  const { cart, context, country, cartCurrency: currency, setCountry, setCurrency } = useCart();
+  const { cart, country, cartCurrency: currency } = useCart();
   const key = ["cart", country, currency];
 
   const change = useGuardedMutation({
@@ -79,15 +81,6 @@ export function CartView() {
 
       <aside className="h-fit space-y-6 border border-border bg-surface/40 p-6">
         <h2 className="text-xl">Order summary</h2>
-        {context && (
-          <ShipToSelects
-            countries={context.countries}
-            country={country}
-            currency={currency}
-            onCountry={setCountry}
-            onCurrency={setCurrency}
-          />
-        )}
         <dl className="space-y-3 text-sm">
           <div className="flex justify-between">
             <dt>Subtotal</dt>

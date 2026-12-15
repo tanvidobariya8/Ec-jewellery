@@ -16,10 +16,23 @@ export type HeroBannerContent = {
   eyebrow: string;
   heading: string;
   subtext: string;
-  cta: NavItem;
+  /** Hidden when the banner has no button. */
+  cta?: NavItem;
   imageLabel: string;
   /** Path under /public (e.g. "/images/hero/…"); a placeholder shows when omitted. */
   image?: string;
+};
+
+export type BannerImage = { label: string; image: string; alt: string };
+
+/** Home "custom made" band: copy plus a before → after pair of photos. */
+export type CustomBannerContent = {
+  eyebrow: string;
+  heading: string;
+  subtext: string;
+  cta?: NavItem;
+  before: BannerImage;
+  after: BannerImage;
 };
 
 export type Review = {

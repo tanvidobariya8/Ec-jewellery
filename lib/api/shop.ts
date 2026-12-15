@@ -60,11 +60,14 @@ export const cartSchema = z.object({
   currency: z.enum(CART_CURRENCIES),
   itemCount: z.number(),
   subtotal: z.number(),
+  /** Whole rupees, GST included (reference amount; payment is in `currency`) */
+  subtotalInr: z.number(),
   items: z.array(cartLineSchema),
   shipping: z.array(
     z.object({
       method: z.enum(["economy", "express"]),
       price: z.number(),
+      priceInr: z.number(),
       minDays: z.number(),
       maxDays: z.number(),
     }),
@@ -134,6 +137,9 @@ export const orderSummarySchema = z.object({
   status: z.string(),
   email: z.string(),
   currency: z.enum(SHOP_CURRENCIES),
+  /** Optional: summaries saved before these fields existed still parse. */
+  subtotal: z.number().optional(),
+  shipping: z.number().optional(),
   total: z.number(),
   shippingMethod: z.string().nullable(),
   items: z.array(

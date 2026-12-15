@@ -149,6 +149,27 @@ export const blogPostSchema = blogPostSummarySchema.extend({
   seoDescription: z.string().nullable(),
 });
 
+export const bannerSchema = z.object({
+  id: z.string(),
+  placement: z.enum(["HERO", "SUB"]),
+  eyebrow: z.string().nullable(),
+  heading: z.string(),
+  subtext: z.string().nullable(),
+  ctaLabel: z.string().nullable(),
+  ctaUrl: z.string().nullable(),
+  image: z.string().nullable(),
+});
+
+export const portfolioItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  sketchUrl: z.string().nullable(),
+  cadUrl: z.string().nullable(),
+  finalUrl: z.string(),
+  product: z.object({ slug: z.string(), name: z.string() }).nullable(),
+});
+
 export const policyPageSchema = z.object({
   slug: z.string(),
   title: z.string(),
@@ -164,3 +185,13 @@ export type Faq = z.infer<typeof faqSchema>;
 export type BlogPostSummary = z.infer<typeof blogPostSummarySchema>;
 export type BlogPost = z.infer<typeof blogPostSchema>;
 export type PolicyPage = z.infer<typeof policyPageSchema>;
+export type Banner = z.infer<typeof bannerSchema>;
+export type PortfolioItem = z.infer<typeof portfolioItemSchema>;
+
+/** The signed-in user (`GET /auth/me`). */
+export const authUserSchema = z.object({
+  id: z.string(),
+  email: z.string().nullable(),
+  name: z.string().nullable(),
+  role: z.enum(["CUSTOMER", "ADMIN"]),
+});

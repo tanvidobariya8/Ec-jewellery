@@ -84,7 +84,12 @@ export function CheckoutView() {
     reported.current = false;
     if (!(await form.trigger())) {
       reported.current = true;
-      toast.error("Please complete your delivery details first.");
+      // Each field shows its own message; take the customer to the first one (no toast).
+      const first = Object.keys(form.formState.errors)[0] as keyof CheckoutValues | undefined;
+      if (first) {
+        form.setFocus(first);
+        document.activeElement?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
       throw new Error("Checkout form is incomplete");
     }
     const v = form.getValues();

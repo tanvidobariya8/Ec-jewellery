@@ -15,10 +15,14 @@ type AddToBagProps = {
   input: Omit<AddToBagInput, "qty">;
   /** Rings need a size before they can go in the bag. */
   needsRingSize: boolean;
+  /** Called after a successful add (e.g. to close the quick-add dialog). */
+  onAdded?: () => void;
+  /** Called instead of adding when a ring size is still missing; the form shows the error. */
+  onMissingRingSize: () => void;
 };
 
 /** Adds the configured product to the bag; the BE validates and prices it. */
-export function AddToBag({ input, needsRingSize }: AddToBagProps) {
+export function AddToBag({ input, needsRingSize, onAdded, onMissingRingSize }: AddToBagProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { hydrated, country, displayCurrency: currency } = useShopSettings();
@@ -27,6 +31,7 @@ export function AddToBag({ input, needsRingSize }: AddToBagProps) {
     mutationFn: () => addToBag(input, country, currency),
     onSuccess: (cart) => {
       queryClient.setQueryData(["cart", country, currency], cart);
+      onAdded?.();
       toast.success("Added to your bag", {
         action: { label: "View bag", onClick: () => router.push("/cart") },
       });
@@ -36,8 +41,7 @@ export function AddToBag({ input, needsRingSize }: AddToBagProps) {
 
   const onClick = () => {
     if (needsRingSize && input.ringSize === null) {
-      toast.error("Please select your ring size first.");
-      document.getElementById("ring-size")?.scrollIntoView({ block: "center" });
+      onMissingRingSize();
       return;
     }
     add.mutate();
