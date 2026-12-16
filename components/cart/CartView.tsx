@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -9,9 +8,7 @@ import { CartLineRow } from "@/components/cart/CartLineRow";
 import { QueryStateMessage } from "@/components/cart/QueryStateMessage";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/hooks/useCart";
-import { useGuardedMutation } from "@/hooks/useGuardedMutation";
-import { userMessage } from "@/lib/api/client";
-import { removeBagItem, updateBagItem } from "@/lib/api/shop";
+import { useBagLineChange } from "@/hooks/useBagLineChange";
 import { formatPrice } from "@/lib/currency";
 import { PRICE_NOTES } from "@/lib/constants";
 import { fromMinor } from "@/lib/pricing";
@@ -21,18 +18,8 @@ import { fromMinor } from "@/lib/pricing";
  * the delivery country is taken from the checkout address.
  */
 export function CartView() {
-  const queryClient = useQueryClient();
-  const { cart, country, cartCurrency: currency } = useCart();
-  const key = ["cart", country, currency];
-
-  const change = useGuardedMutation({
-    mutationFn: ({ id, qty }: { id: string; qty: number | null }) =>
-      qty === null
-        ? removeBagItem(id, country, currency)
-        : updateBagItem(id, qty, country, currency),
-    onSuccess: (data) => queryClient.setQueryData(key, data),
-    onError: (error) => toast.error(userMessage(error, "Could not update your bag.")),
-  });
+  const { cart, cartCurrency: currency } = useCart();
+  const change = useBagLineChange();
 
   if (cart.isPending || cart.error) {
     return <QueryStateMessage error={cart.error} onRetry={() => void cart.refetch()} />;

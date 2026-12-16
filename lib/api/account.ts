@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { authUserSchema } from "@/lib/api/schemas";
 import { apiFetch, apiGet, apiSend } from "@/lib/api/client";
+import { uploadSignedFile } from "@/lib/api/uploads";
 
 const currencySchema = z.enum(["INR", "EUR", "USD", "GBP"]);
 
@@ -31,6 +32,18 @@ export const accountOrderSummarySchema = z.object({
   items: z.array(z.object({ name: z.string(), image: z.string().nullable(), qty: z.number() })),
 });
 
+export const cadStatusSchema = z.enum(["PENDING", "APPROVED", "CHANGES_REQUESTED"]);
+
+export const cadDesignSchema = z.object({
+  id: z.string(),
+  version: z.number(),
+  status: cadStatusSchema,
+  files: z.array(z.object({ url: z.string(), name: z.string(), kind: z.enum(["IMAGE", "PDF"]) })),
+  customerComment: z.string().nullable(),
+  createdAt: z.string(),
+  approvedAt: z.string().nullable(),
+});
+
 export const accountOrderSchema = z.object({
   number: z.string(),
   placedAt: z.string(),
@@ -53,12 +66,19 @@ export const accountOrderSchema = z.object({
   }),
   items: z.array(
     z.object({
+      id: z.string(),
       name: z.string(),
       slug: z.string().nullable(),
       image: z.string().nullable(),
       qty: z.number(),
       unitPrice: z.number(),
       details: z.string(),
+      review: z
+        .object({ status: z.enum(["PENDING", "APPROVED", "REJECTED"]), rating: z.number() })
+        .nullable(),
+      canReview: z.boolean(),
+      /** CAD design versions, oldest first. */
+      cad: z.array(cadDesignSchema),
     }),
   ),
   history: z.array(z.object({ status: orderStatusSchema, at: z.string() })),
@@ -77,6 +97,8 @@ export const accountOrderSchema = z.object({
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type AccountOrderSummary = z.infer<typeof accountOrderSummarySchema>;
 export type AccountOrder = z.infer<typeof accountOrderSchema>;
+export type AccountOrderItem = AccountOrder["items"][number];
+export type CadDesign = z.infer<typeof cadDesignSchema>;
 
 const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
@@ -114,3 +136,35 @@ export const CUSTOMER_STATUS: Record<OrderStatus, string> = {
   RETURN_REQUESTED: "Return requested",
   REFUNDED: "Refunded",
 };
+
+const orderPath = (number: string) => `/account/orders/${encodeURIComponent(number)}`;
+
+/** One review photo, uploaded straight to Cloudinary (signed by the BE). */
+export const uploadReviewPhoto = (file: File) =>
+  uploadSignedFile("/account/reviews/uploads/sign", file);
+
+export type NewReview = {
+  orderItemId: string;
+  rating: number;
+  title?: string;
+  body: string;
+  photos: string[];
+};
+
+/** Review of a delivered item; it shows on the site after the shop approves it. */
+export const createReview = (number: string, review: NewReview) =>
+  apiFetch<unknown>(
+    `${orderPath(number)}/reviews`,
+    json({ ...review, photos: review.photos.map((url) => ({ url })) }),
+  );
+
+export const approveCad = (number: string, cadId: string) =>
+  apiFetch<void>(`${orderPath(number)}/cad/${encodeURIComponent(cadId)}/approve`, {
+    method: "POST",
+  });
+
+export const requestCadChanges = (number: string, cadId: string, comment: string) =>
+  apiFetch<void>(
+    `${orderPath(number)}/cad/${encodeURIComponent(cadId)}/changes`,
+    json({ comment }),
+  );

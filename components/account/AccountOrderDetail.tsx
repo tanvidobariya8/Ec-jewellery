@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 
+import { CadDesignPanel } from "@/components/account/CadDesignPanel";
+import { ItemReview } from "@/components/account/ItemReview";
 import { OrderProgress } from "@/components/account/OrderProgress";
 import { QueryState } from "@/components/ui/QueryState";
 import { Button } from "@/components/ui/Button";
@@ -71,6 +73,14 @@ export function AccountOrderDetail({ number }: { number: string }) {
         </Button>
       </header>
 
+      {order.status === "CAD_PENDING" &&
+        order.items.some((item) => item.cad.at(-1)?.status === "PENDING") && (
+          <p role="status" className="border border-gold bg-surface p-4 text-sm">
+            Your design is ready. Please look at it below and approve it, or tell us what to change.
+            We start crafting once you approve.
+          </p>
+        )}
+
       <OrderProgress status={order.status} history={order.history} shipments={order.shipments} />
 
       <section aria-labelledby="items-heading">
@@ -78,24 +88,28 @@ export function AccountOrderDetail({ number }: { number: string }) {
           Items
         </h2>
         <ul className="divide-y divide-border border-y border-border text-sm">
-          {order.items.map((item, index) => (
-            <li key={`${item.name}-${index}`} className="flex justify-between gap-4 py-4">
-              <div>
-                {item.slug ? (
-                  <Link
-                    href={`/product/${item.slug}`}
-                    className="font-serif text-lg hover:text-primary"
-                  >
-                    {item.name}
-                  </Link>
-                ) : (
-                  <p className="font-serif text-lg">{item.name}</p>
-                )}
-                <p className="mt-1 text-xs text-muted">
-                  {[item.details, `Qty ${item.qty}`].filter(Boolean).join(" · ")}
-                </p>
+          {order.items.map((item) => (
+            <li key={item.id} className="py-4">
+              <div className="flex justify-between gap-4">
+                <div>
+                  {item.slug ? (
+                    <Link
+                      href={`/product/${item.slug}`}
+                      className="font-serif text-lg hover:text-primary"
+                    >
+                      {item.name}
+                    </Link>
+                  ) : (
+                    <p className="font-serif text-lg">{item.name}</p>
+                  )}
+                  <p className="mt-1 text-xs text-muted">
+                    {[item.details, `Qty ${item.qty}`].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <p className="whitespace-nowrap">{money(item.unitPrice * item.qty)}</p>
               </div>
-              <p className="whitespace-nowrap">{money(item.unitPrice * item.qty)}</p>
+              <CadDesignPanel orderNumber={order.number} orderStatus={order.status} item={item} />
+              <ItemReview orderNumber={order.number} item={item} />
             </li>
           ))}
         </ul>

@@ -6,13 +6,14 @@ import { CustomBanner } from "@/components/home/CustomBanner";
 import { GuidanceBanner } from "@/components/home/GuidanceBanner";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { ReviewStrip } from "@/components/home/ReviewStrip";
 import { SectionSkeleton } from "@/components/home/SectionSkeleton";
 import { ShopByShape } from "@/components/home/ShopByShape";
 import { ShopByStyle } from "@/components/home/ShopByStyle";
 import { TrustBadges } from "@/components/home/TrustBadges";
 import { WhyLabGrown } from "@/components/home/WhyLabGrown";
 import { getBestSellers, getCategories, getRingStyleTiles, getShapeTiles } from "@/lib/api/catalog";
-import { getBanners, getPortfolio } from "@/lib/api/content";
+import { getBanners, getLatestReviews, getPortfolio } from "@/lib/api/content";
 import { STONE_TYPES } from "@/lib/constants";
 import { customBanner, heroSlides } from "@/lib/home-banners";
 import { CUSTOM_BANNER, HERO_BANNER, HOME_CATEGORIES } from "@/lib/mock/home";
@@ -79,6 +80,11 @@ async function HomeRingStyles() {
   );
 }
 
+/** Newest approved customer reviews; nothing is shown until there are some. */
+async function HomeReviews() {
+  return <ReviewStrip reviews={await getLatestReviews().catch(() => [])} />;
+}
+
 /** Shape grid with photos and blurbs from Admin → Stone shapes (built-in list when the API is down). */
 async function HomeShapes() {
   return <ShopByShape shapes={await getShapeTiles()} />;
@@ -112,6 +118,9 @@ export default function HomePage() {
         <HomeCategories />
       </Suspense>
       <GuidanceBanner />
+      <Suspense>
+        <HomeReviews />
+      </Suspense>
       <TrustBadges />
     </>
   );

@@ -35,14 +35,6 @@ export type CustomBannerContent = {
   after: BannerImage;
 };
 
-export type Review = {
-  id: string;
-  rating: 1 | 2 | 3 | 4 | 5;
-  body: string;
-  author: string;
-  product?: string;
-};
-
 export type Faq = {
   id: string;
   question: string;

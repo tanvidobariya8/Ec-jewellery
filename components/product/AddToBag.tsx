@@ -2,7 +2,6 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
@@ -10,6 +9,7 @@ import { useGuardedMutation } from "@/hooks/useGuardedMutation";
 import { useShopSettings } from "@/hooks/useShopSettings";
 import { userMessage } from "@/lib/api/client";
 import { addToBag, type AddToBagInput } from "@/lib/api/shop";
+import { useBagDrawer } from "@/store/bag-drawer-store";
 
 type AddToBagProps = {
   input: Omit<AddToBagInput, "qty">;
@@ -21,9 +21,9 @@ type AddToBagProps = {
   onMissingRingSize: () => void;
 };
 
-/** Adds the configured product to the bag; the BE validates and prices it. */
+/** Adds the configured product to the bag (the BE validates and prices it), then opens the bag panel. */
 export function AddToBag({ input, needsRingSize, onAdded, onMissingRingSize }: AddToBagProps) {
-  const router = useRouter();
+  const showBag = useBagDrawer((s) => s.show);
   const queryClient = useQueryClient();
   const { hydrated, country, displayCurrency: currency } = useShopSettings();
 
@@ -32,9 +32,7 @@ export function AddToBag({ input, needsRingSize, onAdded, onMissingRingSize }: A
     onSuccess: (cart) => {
       queryClient.setQueryData(["cart", country, currency], cart);
       onAdded?.();
-      toast.success("Added to your bag", {
-        action: { label: "View bag", onClick: () => router.push("/cart") },
-      });
+      showBag();
     },
     onError: (error) => toast.error(userMessage(error, "Could not add this to your bag.")),
   });

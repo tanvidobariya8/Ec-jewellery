@@ -56,6 +56,20 @@ export const productListItemSchema = z.object({
   compareAtInr: z.number().nullable().default(null),
 });
 
+/** An approved customer review, as the storefront shows it. */
+export const publicReviewSchema = z.object({
+  id: z.string(),
+  rating: z.number().int().min(1).max(5),
+  title: z.string().nullable(),
+  body: z.string(),
+  author: z.string(),
+  verified: z.boolean(),
+  createdAt: z.string(),
+  photos: z.array(z.string()),
+  product: z.object({ name: z.string(), slug: z.string() }),
+});
+export type PublicReview = z.infer<typeof publicReviewSchema>;
+
 export const productDetailSchema = z.object({
   id: z.string(),
   sku: z.string(),
@@ -105,6 +119,8 @@ export const productDetailSchema = z.object({
     }),
   ),
   rating: z.object({ count: z.number(), average: z.number().nullable() }),
+  /** Newest approved reviews (up to 20). */
+  reviews: z.array(publicReviewSchema).default([]),
   /** INR price per metal × centre stone, calculated by the BE. Empty = price on request. */
   prices: z
     .array(

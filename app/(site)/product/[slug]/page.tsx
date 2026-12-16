@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ProductConfigurator } from "@/components/product/ProductConfigurator";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductHeader } from "@/components/product/ProductHeader";
+import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { Container } from "@/components/ui/Container";
 import { getProduct, getProductSlugs } from "@/lib/api/catalog";
@@ -106,6 +107,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             </div>
           </div>
         </div>
+
+        <ProductReviews name={product.name} rating={product.rating} reviews={product.reviews} />
       </Container>
     </>
   );

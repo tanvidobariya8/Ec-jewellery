@@ -10,6 +10,7 @@ import {
   paginated,
   policyPageSchema,
   portfolioItemSchema,
+  publicReviewSchema,
 } from "@/lib/api/schemas";
 
 /** Content reads (BE `content` module). Cached on the server; revalidated hourly. */
@@ -60,4 +61,12 @@ export async function getPortfolio() {
   cacheLife("hours");
   cacheTag("portfolio");
   return apiGet("/portfolio", z.array(portfolioItemSchema));
+}
+
+/** Newest approved customer reviews (Admin → Reviews) for the home page. */
+export async function getLatestReviews() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("reviews");
+  return apiGet("/reviews?limit=6", z.array(publicReviewSchema));
 }

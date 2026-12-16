@@ -303,3 +303,17 @@ export const CUSTOM_JEWELLERY = {
     "application/pdf": [".pdf"],
   },
 } as const;
+
+/* ------------------------------------------------------------------ */
+/* Customer reviews                                                   */
+/* ------------------------------------------------------------------ */
+
+export const REVIEWS = {
+  maxPhotos: 5,
+  photoTypes: {
+    "image/jpeg": [".jpg", ".jpeg"],
+    "image/png": [".png"],
+    "image/webp": [".webp"],
+    "image/heic": [".heic"],
+  },
+} as const;

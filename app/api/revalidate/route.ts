@@ -13,7 +13,7 @@ const bodySchema = z.object({
       z
         .string()
         .regex(
-          /^(catalog|products|product:[a-z0-9-]+|faqs|blog|blog:[a-z0-9-]+|banners|portfolio)$/,
+          /^(catalog|products|product:[a-z0-9-]+|faqs|blog|blog:[a-z0-9-]+|banners|portfolio|reviews)$/,
         ),
     )
     .min(1)
